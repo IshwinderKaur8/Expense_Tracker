@@ -4,6 +4,8 @@ const authView = document.querySelector('#auth-view');
 const appView = document.querySelector('#app-view');
 const appBar = document.querySelector('#app-bar');
 const usernameLabel = document.querySelector('#username');
+const sidebarUsername = document.querySelector('#sidebar-username');
+const avatars = document.querySelectorAll('.profile-avatar');
 const loginCard = document.querySelector('#login-card');
 const registerCard = document.querySelector('#register-card');
 const loginForm = document.querySelector('#login-form');
@@ -16,6 +18,10 @@ function showLoginCard(show) {
 
 function showApp(user) {
   usernameLabel.textContent = user.username;
+  sidebarUsername.textContent = user.username;
+  avatars.forEach((avatar) => {
+    avatar.textContent = user.username.charAt(0).toUpperCase();
+  });
   authView.hidden = true;
   appView.hidden = false;
   appBar.hidden = false;

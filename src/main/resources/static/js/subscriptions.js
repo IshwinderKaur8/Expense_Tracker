@@ -30,6 +30,39 @@ function categoryName(id) {
   return state.categories.find((category) => category.id === id)?.name ?? 'Unknown';
 }
 
+
+function displayedDueDates(subscription) {
+  const [year, month] = state.month.split("-").map(Number);
+  const monthStart = new Date(year, month - 1, 1);
+  const monthEnd = new Date(year, month, 0);
+  const start = new Date(subscription.startDate + "T00:00:00");
+
+  if (start > monthEnd) return [];
+
+  const dates = [];
+  const frequency = subscription.frequency;
+
+  if (frequency === "MONTHLY") {
+    const day = start.getDate();
+    const lastDay = monthEnd.getDate();
+    dates.push(new Date(year, month - 1, Math.min(day, lastDay)));
+  } else if (frequency === "YEARLY") {
+    if (start.getMonth() === month - 1) {
+      dates.push(new Date(year, month - 1, start.getDate()));
+    }
+  } else if (frequency === "WEEKLY") {
+    const current = new Date(start);
+    while (current < monthStart) current.setDate(current.getDate() + 7);
+    while (current <= monthEnd) {
+      dates.push(new Date(current));
+      current.setDate(current.getDate() + 7);
+    }
+  }
+
+    return dates.map((date) =>
+    `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`
+  );
+}
 function render() {
   if (subscriptions.length === 0) {
     tableBody.replaceChildren(
@@ -59,7 +92,7 @@ function render() {
       el('td', {}, categoryName(subscription.categoryId)),
       el('td', { class: 'num' }, Number(subscription.amount).toFixed(2)),
       el('td', {}, subscription.frequency),
-      el('td', {}, subscription.nextDueDate),
+      el('td', {}, displayedDueDates(subscription).join(', ') || 'No occurrence'),
       el('td', {}, status),
       el('td', {}, pauseResumeButton, deleteButton)
     );
@@ -135,3 +168,10 @@ export async function initSubscriptions() {
 }
 
 on('categories-changed', populateCategories);
+ on('month-changed', render);
+
+
+
+
+
+
